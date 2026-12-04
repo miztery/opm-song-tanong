@@ -22,3 +22,10 @@ Open **Song Library → Upload .MID** to import a Standard MIDI File (`.mid` or 
 5. Click **Deploy**. Every push to the connected branch triggers a new deployment.
 
 No API keys or environment variables are required.
+
+
+## Troubleshooting: no sound
+- Click **Play Melody**; browser audio must begin from a user gesture.
+- Check the in-game volume slider and computer/browser tab volume.
+- If Chrome/Edge blocked audio, allow sound for this site and press Play again.
+- MIDI playback is synthesized by Web Audio; it does not reproduce original instrument samples.
