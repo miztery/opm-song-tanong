@@ -9,7 +9,7 @@ A neon-themed, team-based melody guessing game built with React + Vite. Melodies
 4. Run `npm run build` to verify the production build.
 
 ## Add OPM melodies
-Open **Song Library → Add melody** in the app. Enter the title, artist, and a sequence of MIDI note numbers separated by commas. Example: `60, 64, 67, 69, 67, 64`.
+Open **Song Library → Upload .MID** to import a Standard MIDI File (`.mid` or `.midi`). The game reads the note events and preserves their timing and durations, then synthesizes them with a browser instrument. You can also use **Add Notes** to enter a short sequence manually. Enter the title, artist, and a sequence of MIDI note numbers separated by commas. Example: `60, 64, 67, 69, 67, 64`.
 - MIDI note 60 = middle C (C4); 62 = D4; 64 = E4; 65 = F4; 67 = G4; 69 = A4.
 - Use only note sequences you created or are authorized to use. The included starter melodies are original practice patterns, not OPM songs.
 - Data is saved in the browser's local storage on that device. For a shared event, use the same device/browser for the game and admin setup.
