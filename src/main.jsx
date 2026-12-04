@@ -49,12 +49,24 @@ function App() {
     audioRef.current = { ctx: null, timers: [], gain: null }
     setPlaying(false)
   }
-  function playMelody(song = current) {
-    if (!song?.notes?.length) return
+  async function playMelody(song = current) {
+    if (!song?.notes?.length) { setToast('This song has no playable notes. Re-import the MIDI file and check that it contains note events.'); return }
+    if (volume === 0) { setToast('Volume is set to 0%. Increase the volume slider and press Play.'); return }
     stopAudio()
-    const ctx = new (window.AudioContext || window.webkitAudioContext)()
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext
+    if (!AudioContextClass) {
+      setToast('This browser does not support Web Audio. Please try the latest Chrome or Edge.')
+      return
+    }
+    const ctx = new AudioContextClass()
+    // Resume a suspended browser audio context from the Play button gesture.
+    try { if (ctx.state !== 'running') await ctx.resume() } catch (error) {
+      setToast('Audio is blocked by the browser. Allow sound for this site, then press Play again.')
+      try { await ctx.close() } catch {}
+      return
+    }
     const master = ctx.createGain()
-    master.gain.value = volume / 100 * 0.16
+    master.gain.value = volume / 100 * 0.28
     master.connect(ctx.destination)
     audioRef.current = { ctx, timers: [], gain: master }
     const beat = 60 / (song.bpm || 110)
@@ -75,9 +87,12 @@ function App() {
       osc.start(start); osc.stop(start + noteDuration)
     })
     const total = Math.max(...events.map(n => (n.time || 0) + (n.duration || beat * 0.58))) * 1000 + 250
-    audioRef.current.timers.push(setTimeout(() => { try { ctx.close() } catch {}; audioRef.current.ctx = null }, total))
+    audioRef.current.timers.push(setTimeout(async () => {
+      try { if (ctx.state !== 'closed') await ctx.close() } catch {}
+      if (audioRef.current.ctx === ctx) audioRef.current.ctx = null
+      setPlaying(false)
+    }, total))
     setPlaying(true)
-    audioRef.current.timers.push(setTimeout(() => setPlaying(false), total))
   }
   function chooseSong() {
     stopAudio()
